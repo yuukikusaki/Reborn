@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真题整理 · 聚合视图</title>
+<script>
+  try {
+    var savedTheme = localStorage.getItem('zhenti-zhengli.theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f2f1ed;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --accent: #2a78d6;
+    --danger: #d03b3b;
+    --seq-1: #86b6ef;
+    --seq-2: #3987e5;
+    --seq-3: #184f95;
+    --seq-other: #c3c2b7;
+    --heat-1: #eaf3fe;
+    --heat-1-ink: #0b0b0b;
+    --heat-2: #cde2fb;
+    --heat-2-ink: #0b0b0b;
+    --heat-3: #9ec5f4;
+    --heat-3-ink: #0b0b0b;
+    --heat-4: #2a78d6;
+    --heat-4-ink: #ffffff;
+    --shadow: 0 12px 32px rgba(11, 11, 11, 0.16);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --surface-2: #232322;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent: #3987e5;
+      --danger: #e66767;
+      --seq-1: #184f95;
+      --seq-2: #3987e5;
+      --seq-3: #cde2fb;
+      --seq-other: #898781;
+      --heat-1: #152a45;
+      --heat-1-ink: #ffffff;
+      --heat-2: #184f95;
+      --heat-2-ink: #ffffff;
+      --heat-3: #256abf;
+      --heat-3-ink: #ffffff;
+      --heat-4: #5598e7;
+      --heat-4-ink: #0b0b0b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #232322;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #3987e5;
+    --danger: #e66767;
+    --seq-1: #184f95;
+    --seq-2: #3987e5;
+    --seq-3: #cde2fb;
+    --seq-other: #898781;
+    --heat-1: #152a45;
+    --heat-1-ink: #ffffff;
+    --heat-2: #184f95;
+    --heat-2-ink: #ffffff;
+    --heat-3: #256abf;
+    --heat-3-ink: #ffffff;
+    --heat-4: #5598e7;
+    --heat-4-ink: #0b0b0b;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app { max-width: 1160px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  .topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease, filter .15s ease;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn-sm { height: 28px; padding: 0 9px; font-size: 12px; }
+  .icon-btn { width: 34px; padding: 0; font-size: 15px; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 18px 0 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    min-width: 0;
+  }
+  .kpi-label { font-size: 12px; color: var(--ink-2); }
+  .kpi-value {
+    margin-top: 3px;
+    font-size: 28px;
+    line-height: 1.3;
+    padding-bottom: 1px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-value.is-text { font-size: 19px; line-height: 1.45; letter-spacing: -0.01em; }
+  .kpi-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+
+  /* quick entry */
+  .quick-card {
+    margin-top: 16px;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .quick-form {
+    display: grid;
+    grid-template-columns: minmax(130px, 1.1fr) 96px minmax(150px, 1.5fr) 116px auto;
+    gap: 8px;
+  }
+  .quick-form input, .quick-form select { width: 100%; min-width: 0; }
+  .quick-form .q-submit { white-space: nowrap; }
+  .quick-meta, .agg-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* type aggregation table */
+  .agg-card { margin-top: 0; }
+  .table-scroll.agg-scroll { max-height: 560px; }
+  table.agg-table { width: 100%; min-width: 800px; border-collapse: collapse; }
+  table.agg-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--baseline);
+    white-space: nowrap;
+  }
+  table.agg-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: middle;
+  }
+  table.agg-table tbody tr { cursor: pointer; }
+  table.agg-table tbody tr:hover { background: var(--surface-2); }
+  table.agg-table tbody tr.active { background: var(--surface-2); }
+  table.agg-table tbody tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  table.agg-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.agg-table .th-status { display: inline-flex; align-items: center; gap: 5px; }
+  table.agg-table tfoot th, table.agg-table tfoot td {
+    border-top: 1px solid var(--baseline);
+    border-bottom: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .agg-type { font-weight: 550; }
+  .agg-years, .agg-solutions {
+    color: var(--ink-2);
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .agg-solutions { max-width: 280px; }
+  .agg-count { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .agg-count b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .agg-bar {
+    width: 52px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--grid);
+    overflow: hidden;
+    flex: none;
+  }
+  .agg-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+  .card-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .filters { display: grid; gap: 10px; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search { flex: 1 1 220px; min-width: 180px; }
+  .search input { width: 100%; }
+
+  select, input[type="text"], input[type="number"], input[type="search"] {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+  }
+  select { cursor: pointer; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+
+  .chips { gap: 6px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--surface-2); color: var(--ink); }
+  .chip[aria-pressed="true"] {
+    background: var(--surface-2);
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .chip-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] .chip-count { color: var(--ink-2); }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dot, var(--muted));
+    flex: none;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 2px 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+  .section-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .legend-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--ink-2);
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 12px; }
+
+  .empty {
+    padding: 34px 8px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* type bar chart */
+  .tbar-chart { display: grid; gap: 1px; }
+  .tbar-row {
+    display: grid;
+    grid-template-columns: minmax(72px, 122px) 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    padding: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .tbar-row:hover { background: var(--surface-2); }
+  .tbar-label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tbar-track { height: 18px; min-width: 0; }
+  .tbar-stack { display: flex; gap: 2px; height: 100%; min-width: 3px; }
+  .tbar-seg { height: 100%; min-width: 2px; }
+  .tbar-seg:last-child { border-radius: 0 4px 4px 0; }
+  .tbar-seg:hover { filter: brightness(0.9); }
+  .tbar-count {
+    font-size: 12px;
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* year column chart */
+  .yplot { display: grid; grid-template-columns: 26px 1fr; gap: 6px; margin-top: 4px; }
+  .yaxis { position: relative; height: 162px; }
+  .yaxis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .yplot-area { position: relative; height: 162px; }
+  .ygrid { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .ygrid i { position: absolute; left: 0; right: 0; height: 1px; background: var(--grid); }
+  .ygrid i.base { background: var(--baseline); }
+  .ycols {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: flex-end; gap: 6px;
+  }
+  .ycol {
+    flex: 1 1 0;
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+  }
+  .ycol:hover .ystack { filter: brightness(0.92); }
+  .ystack {
+    width: 22px;
+    max-width: 72%;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    min-height: 2px;
+  }
+  .yseg { flex-basis: 0; min-height: 2px; }
+  .ystack .yseg:last-child { border-radius: 4px 4px 0 0; }
+  .xaxis { display: flex; gap: 6px; margin-top: 6px; }
+  .xaxis span {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* mini table (chart table view) */
+  .mini-table-wrap { overflow: auto; }
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-table th, .mini-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--grid);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .mini-table th:first-child, .mini-table td:first-child { text-align: left; }
+  .mini-table thead th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--baseline); }
+  .mini-table tfoot th, .mini-table tfoot td {
+    font-weight: 600;
+    border-top: 1px solid var(--baseline);
+    border-bottom: none;
+  }
+  .zero { color: var(--muted); }
+
+  /* pivot */
+  .pivot-card { margin-top: 12px; }
+  .pivot-scroll { overflow: auto; max-height: 430px; }
+  table.pivot {
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.pivot th {
+    padding: 5px 8px;
+    color: var(--ink-2);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.pivot th.rowhead {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: right;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  table.pivot th.corner {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--surface);
+    text-align: right;
+  }
+  table.pivot td {
+    min-width: 36px;
+    height: 30px;
+    padding: 0 8px;
+    text-align: center;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+  table.pivot td.heat-0 { background: transparent; color: var(--muted); }
+  table.pivot td.heat-1 { background: var(--heat-1); color: var(--heat-1-ink); }
+  table.pivot td.heat-2 { background: var(--heat-2); color: var(--heat-2-ink); }
+  table.pivot td.heat-3 { background: var(--heat-3); color: var(--heat-3-ink); }
+  table.pivot td.heat-4 { background: var(--heat-4); color: var(--heat-4-ink); }
+  table.pivot thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+  table.pivot thead th.corner { left: 0; z-index: 4; }
+  table.pivot td.rowtotal { font-weight: 600; background: var(--surface-2); }
+  table.pivot tfoot th, table.pivot tfoot td { font-weight: 600; }
+  .heat-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+  .heat-swatch {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    margin: 0 1px;
+  }
+  .heat-swatch.heat-1 { background: var(--heat-1); }
+  .heat-swatch.heat-2 { background: var(--heat-2); }
+  .heat-swatch.heat-3 { background: var(--heat-3); }
+  .heat-swatch.heat-4 { background: var(--heat-4); }
+
+  /* data table */
+  .table-card { margin-top: 12px; }
+  .table-scroll { overflow: auto; max-height: 560px; }
+  table.data { width: 100%; min-width: 560px; border-collapse: collapse; }
+  table.data th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--baseline);
+    white-space: nowrap;
+  }
+  table.data th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  table.data th button:hover { color: var(--ink); }
+  table.data th button::after {
+    content: attr(data-indicator);
+    width: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  table.data td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: middle;
+  }
+  table.data tbody tr:last-child td { border-bottom: none; }
+  table.data tbody tr:hover { background: var(--surface-2); }
+  .cell-type { font-weight: 550; }
+  .cell-year { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell-solution { color: var(--ink-2); }
+  .cell-actions { text-align: right; white-space: nowrap; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+  .link-btn {
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .link-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .link-btn.danger:hover { color: var(--danger); }
+  .empty-row { padding: 34px 10px !important; text-align: center; color: var(--muted); }
+  .empty-row .btn { margin-left: 8px; }
+  .note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .scroll-hint { display: none; margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+
+  /* dialog */
+  dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .modal-head { padding: 17px 18px 0; }
+  .modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+  .modal-body { display: grid; gap: 12px; padding: 15px 18px; }
+  .field { display: grid; gap: 5px; }
+  .field label { font-size: 12px; color: var(--ink-2); }
+  .field input, .field select { width: 100%; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 18px; }
+
+  .tooltip {
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 60;
+    max-width: 270px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--page);
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .1s ease;
+  }
+  .tooltip.show { opacity: 1; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: var(--ink);
+    color: var(--page);
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 820px) {
+    .quick-form {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "type type"
+        "year status"
+        "solution solution"
+        "submit submit";
+    }
+    .quick-form .q-type { grid-area: type; }
+    .quick-form .q-year { grid-area: year; }
+    .quick-form .q-solution { grid-area: solution; }
+    .quick-form .q-status { grid-area: status; }
+    .quick-form .q-submit { grid-area: submit; }
+  }
+
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .app { padding: 18px 14px 48px; }
+    .scroll-hint { display: block; }
+    .topbar { align-items: stretch; flex-direction: column; }
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .actions .btn { width: 100%; min-width: 0; }
+    .actions .icon-btn { width: 100%; }
+    .actions #addBtn { grid-column: 1 / -1; }
+    .brand h1 { font-size: 20px; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
+    .filter-row .search { grid-column: 1 / -1; min-width: 0; }
+    .filter-row select { width: 100%; min-width: 0; }
+    .filter-row #clearFilters { grid-column: 1 / -1; }
+    .chips { display: flex; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>真题整理</h1>
+      <p>按类型、年份、情况聚合 · 数据自动保存在本浏览器</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="importBtn" type="button">导入 Markdown</button>
+      <button class="btn" id="exportMdBtn" type="button">导出 Markdown</button>
+      <button class="btn" id="exportCsvBtn" type="button">导出 CSV</button>
+      <button class="btn icon-btn" id="themeBtn" type="button" aria-label="切换深色模式">☾</button>
+      <button class="btn btn-primary" id="addBtn" type="button">＋ 快速录入</button>
+    </div>
+    <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
+  </header>
+
+  <section class="card quick-card" aria-labelledby="quickTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="quickTitle">快速录入</h2>
+        <p>回车添加并继续 · 按 N 随时聚焦</p>
+      </div>
+      <span class="quick-meta" id="quickMeta"></span>
+    </div>
+    <form class="quick-form" id="quickForm" autocomplete="off">
+      <input class="q-type" id="qType" type="text" list="typeSuggestions" maxlength="40" required placeholder="类型（必填）" aria-label="类型">
+      <input class="q-year" id="qYear" type="number" min="1900" max="2100" step="1" required placeholder="年份" aria-label="年份">
+      <input class="q-solution" id="qSolution" type="text" maxlength="80" placeholder="解法（可选）" aria-label="解法">
+      <select class="q-status" id="qStatus" aria-label="情况"></select>
+      <button class="btn btn-primary q-submit" type="submit">添加 ↵</button>
+    </form>
+    <datalist id="typeSuggestions"></datalist>
+  </section>
+
+  <section class="kpis" aria-label="概览">
+    <div class="kpi">
+      <div class="kpi-label">收录题目</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-sub">当前筛选范围</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">涉及类型</div>
+      <div class="kpi-value" id="kpiTypes">0</div>
+      <div class="kpi-sub">去重后的类型数</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">困难题</div>
+      <div class="kpi-value" id="kpiHard">0</div>
+      <div class="kpi-sub">情况为「困难」</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">出现最多</div>
+      <div class="kpi-value is-text" id="kpiTop">—</div>
+      <div class="kpi-sub" id="kpiTopSub">暂无数据</div>
+    </div>
+  </section>
+
+  <section class="card filters" aria-label="筛选">
+    <div class="filter-row">
+      <label class="search">
+        <span class="sr-only">搜索</span>
+        <input id="searchInput" type="search" placeholder="搜索类型、解法、年份…" autocomplete="off">
+      </label>
+      <select id="yearFilter" aria-label="按年份筛选">
+        <option value="all">全部年份</option>
+      </select>
+      <select id="typeFilter" aria-label="按类型筛选">
+        <option value="all">全部类型</option>
+      </select>
+      <button class="btn btn-ghost" id="clearFilters" type="button" hidden>清除筛选</button>
+    </div>
+    <div class="filter-row chips" id="statusChips" role="group" aria-label="按情况筛选"></div>
+  </section>
+
+  <section class="card agg-card" aria-labelledby="aggTableTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="aggTableTitle">按类型聚合</h2>
+        <p>同一类型合并统计 · 随筛选更新 · 点击行可按该类型筛选</p>
+      </div>
+      <span class="agg-meta" id="aggMeta"></span>
+    </div>
+    <div class="table-scroll agg-scroll">
+      <table class="agg-table" id="aggTable">
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th class="num">题数</th>
+            <th>年份</th>
+            <th class="num"><span class="th-status"><i class="dot" style="--dot:var(--seq-1)"></i>简单</span></th>
+            <th class="num"><span class="th-status"><i class="dot" style="--dot:var(--seq-2)"></i>有点麻烦</span></th>
+            <th class="num"><span class="th-status"><i class="dot" style="--dot:var(--seq-3)"></i>困难</span></th>
+            <th class="num"><span class="th-status"><i class="dot" style="--dot:var(--seq-other)"></i>未整理</span></th>
+            <th>解法</th>
+          </tr>
+        </thead>
+        <tbody id="aggTbody"></tbody>
+        <tfoot id="aggTfoot"></tfoot>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑动查看完整表格</p>
+  </section>
+
+  <section aria-labelledby="aggTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="aggTitle">图表</h2>
+        <p>随筛选实时更新 · 点击条形或柱子可下钻筛选</p>
+      </div>
+      <div class="legend" id="statusLegend" aria-label="情况图例"></div>
+    </div>
+    <div class="grid2">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>按类型</h2>
+            <p>题目数量，按情况堆叠</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-view-toggle="typeChart" aria-pressed="false">表格</button>
+        </div>
+        <div id="typeChartBody"></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>按年份</h2>
+            <p>题目数量，按情况堆叠</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" data-view-toggle="yearChart" aria-pressed="false">表格</button>
+        </div>
+        <div id="yearChartBody"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="card pivot-card" aria-labelledby="pivotTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="pivotTitle">类型 × 年份</h2>
+        <p>单元格为题目数量，颜色越深越多</p>
+      </div>
+      <div class="heat-legend" aria-hidden="true">
+        少
+        <i class="heat-swatch heat-1"></i>
+        <i class="heat-swatch heat-2"></i>
+        <i class="heat-swatch heat-3"></i>
+        <i class="heat-swatch heat-4"></i>
+        多
+      </div>
+    </div>
+    <div id="pivotBody" class="pivot-scroll"></div>
+  </section>
+
+  <section class="card table-card" aria-labelledby="tableTitle">
+    <div class="card-head">
+      <div>
+        <h2 id="tableTitle">明细</h2>
+        <p id="tableSummary">共 0 条</p>
+      </div>
+      <button class="btn btn-primary" id="addBtn2" type="button">＋ 快速录入</button>
+    </div>
+    <div class="table-scroll">
+      <table class="data" id="dataTable">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="type" aria-sort="none"><button type="button">类型</button></th>
+            <th scope="col" data-sort="year" aria-sort="none"><button type="button">年份</button></th>
+            <th scope="col" data-sort="solution" aria-sort="none"><button type="button">解法</button></th>
+            <th scope="col" data-sort="status" aria-sort="none"><button type="button">情况</button></th>
+            <th scope="col" class="cell-actions">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">左右滑动查看完整表格</p>
+    <p class="note">首次使用或换浏览器时，先点「导入 Markdown」选择 真题整理.md。数据保存在本浏览器（localStorage）；改完后点「导出 Markdown」，覆盖 vault 中的 真题整理.md 即可同步到 Obsidian 和 Git。</p>
+  </section>
+
+</div>
+
+<dialog id="editDialog" aria-labelledby="dialogTitle">
+  <form id="editForm" autocomplete="off">
+    <div class="modal-head"><h2 id="dialogTitle">添加题目</h2></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="fType">类型</label>
+        <input id="fType" type="text" list="typeSuggestions" maxlength="40" required placeholder="如：曲面积分">
+      </div>
+      <div class="field">
+        <label for="fYear">年份</label>
+        <input id="fYear" type="number" min="1900" max="2100" step="1" required placeholder="如：2025">
+      </div>
+      <div class="field">
+        <label for="fSolution">解法</label>
+        <input id="fSolution" type="text" maxlength="80" placeholder="如：参数法">
+      </div>
+      <div class="field">
+        <label for="fStatus">情况</label>
+        <select id="fStatus"></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" id="cancelDialog">取消</button>
+      <button class="btn btn-primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STATUSES = ['简单', '有点麻烦', '困难', '未整理'];
+  const STATUS_ORDER = new Map(STATUSES.map((s, i) => [s, i]));
+  const STORAGE_KEY = 'zhenti-zhengli.v1';
+  const THEME_KEY = 'zhenti-zhengli.theme';
+  const SEED = [
+    { type: '泰勒', year: '2019', solution: '背公式', status: '简单' },
+    { type: '可导极值', year: '2019', solution: '分类讨论', status: '简单' },
+    { type: '级数收敛', year: '2019', solution: '定义和反例', status: '有点麻烦' },
+    { type: '级数收敛', year: '2025', solution: '反例', status: '困难' }
+  ];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const searchInput = $('#searchInput');
+  const yearSelect = $('#yearFilter');
+  const typeSelect = $('#typeFilter');
+  const clearFilters = $('#clearFilters');
+  const statusChips = $('#statusChips');
+  const statusLegend = $('#statusLegend');
+  const typeChartBody = $('#typeChartBody');
+  const yearChartBody = $('#yearChartBody');
+  const pivotBody = $('#pivotBody');
+  const tbody = $('#tbody');
+  const tableSummary = $('#tableSummary');
+  const editDialog = $('#editDialog');
+  const editForm = $('#editForm');
+  const dialogTitle = $('#dialogTitle');
+  const fType = $('#fType');
+  const fYear = $('#fYear');
+  const fSolution = $('#fSolution');
+  const fStatus = $('#fStatus');
+  const typeSuggestions = $('#typeSuggestions');
+  const quickForm = $('#quickForm');
+  const qType = $('#qType');
+  const qYear = $('#qYear');
+  const qSolution = $('#qSolution');
+  const qStatus = $('#qStatus');
+  const quickMeta = $('#quickMeta');
+  const aggTbody = $('#aggTbody');
+  const aggTfoot = $('#aggTfoot');
+  const aggMeta = $('#aggMeta');
+  const toast = $('#toast');
+  const tooltip = $('#tooltip');
+  const fileInput = $('#fileInput');
+  const themeBtn = $('#themeBtn');
+
+  const filters = { q: '', year: 'all', type: 'all', status: 'all' };
+  const sort = { key: 'year', dir: 'desc' };
+  const view = { typeChart: 'chart', yearChart: 'chart' };
+
+  let editingId = null;
+  let toastTimer = null;
+
+  /* ---------- helpers ---------- */
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function escAttr(s) { return esc(s); }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+  }
+
+  function numOrNull(y) {
+    const m = String(y == null ? '' : y).match(/\d{1,4}/);
+    return m ? Number(m[0]) : null;
+  }
+
+  function defaultQuickYear() {
+    const years = rows.map(r => numOrNull(r.year)).filter(v => v != null);
+    return years.length ? String(Math.max(...years)) : String(new Date().getFullYear());
+  }
+
+  function normalizeYear(y) {
+    const m = String(y == null ? '' : y).match(/\d{4}/);
+    return m ? m[0] : String(y == null ? '' : y).trim();
+  }
+
+  function normalizeStatus(s) {
+    const t = String(s == null ? '' : s).trim();
+    if (STATUSES.includes(t)) return t;
+    const lower = t.toLowerCase();
+    if (lower === 'easy' || t === '易' || t === '记住就简单') return '简单';
+    if (lower === 'hard' || t === '难') return '困难';
+    if (t === '麻烦' || t === '中等' || lower === 'medium') return '有点麻烦';
+    return '未整理';
+  }
+
+  function normalizeRow(r) {
+    return {
+      id: r && r.id ? String(r.id) : uid(),
+      type: String(r && r.type || '').trim() || '未分类',
+      year: normalizeYear(r && r.year),
+      solution: String(r && r.solution || '').trim(),
+      status: normalizeStatus(r && r.status)
+    };
+  }
+
+  function statusVar(s) {
+    if (s === '简单') return '--seq-1';
+    if (s === '有点麻烦') return '--seq-2';
+    if (s === '困难') return '--seq-3';
+    return '--seq-other';
+  }
+
+  function heatLevel(v) {
+    if (v >= 4) return 4;
+    if (v === 3) return 3;
+    if (v === 2) return 2;
+    return 1;
+  }
+
+  function persistRows() {
+    storageSet(STORAGE_KEY, JSON.stringify(rows));
+  }
+
+  /* ---------- data ---------- */
+
+  let rows;
+  try {
+    const raw = storageGet(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    rows = Array.isArray(parsed) ? parsed.map(normalizeRow) : SEED.map(normalizeRow);
+  } catch (e) {
+    rows = SEED.map(normalizeRow);
+  }
+
+  function baseFiltered() {
+    const q = filters.q.trim().toLowerCase();
+    return rows.filter(r => {
+      if (filters.year !== 'all' && r.year !== filters.year) return false;
+      if (filters.type !== 'all' && r.type !== filters.type) return false;
+      if (!q) return true;
+      return [r.type, r.year, r.solution, r.status].join(' ').toLowerCase().includes(q);
+    });
+  }
+
+  function visibleRows() {
+    const list = baseFiltered();
+    if (filters.status === 'all') return list;
+    return list.filter(r => r.status === filters.status);
+  }
+
+  function compareRows(a, b, key, dir) {
+    let primary = 0;
+    if (key === 'year') {
+      const ay = numOrNull(a.year);
+      const by = numOrNull(b.year);
+      primary = (ay == null ? -Infinity : ay) - (by == null ? -Infinity : by);
+      if (primary === 0) primary = String(a.year).localeCompare(String(b.year));
+    } else if (key === 'status') {
+      primary = (STATUS_ORDER.get(a.status) ?? 99) - (STATUS_ORDER.get(b.status) ?? 99);
+    } else {
+      primary = String(a[key] || '').localeCompare(String(b[key] || ''), 'zh-CN');
+    }
+    if (primary !== 0) return dir === 'asc' ? primary : -primary;
+
+    // secondary order stays stable: type A→Z, then year descending
+    const byType = String(a.type).localeCompare(String(b.type), 'zh-CN');
+    if (byType !== 0) return byType;
+    return (numOrNull(b.year) ?? -1) - (numOrNull(a.year) ?? -1);
+  }
+
+  function sortedVisible() {
+    return visibleRows().sort((a, b) => compareRows(a, b, sort.key, sort.dir));
+  }
+
+  function sortedAll() {
+    return rows.slice().sort((a, b) => compareRows(a, b, sort.key, sort.dir));
+  }
+
+  function aggregate(list, keyFn) {
+    const map = new Map();
+    for (const r of list) {
+      const key = keyFn(r);
+      let o = map.get(key);
+      if (!o) {
+        o = { key, total: 0, counts: {} };
+        STATUSES.forEach(s => { o.counts[s] = 0; });
+        map.set(key, o);
+      }
+      o.total += 1;
+      o.counts[r.status] += 1;
+    }
+    return Array.from(map.values());
+  }
+
+  function byTotalThenName(a, b) {
+    return b.total - a.total || String(a.key).localeCompare(String(b.key), 'zh-CN');
+  }
+
+  function hasActiveFilters() {
+    return !!(filters.q || filters.year !== 'all' || filters.type !== 'all' || filters.status !== 'all');
+  }
+
+  /* ---------- render: controls ---------- */
+
+  function emptyHtml(msg) {
+    return '<div class="empty">' + esc(msg) + '</div>';
+  }
+
+  function renderLegend() {
+    statusLegend.innerHTML = STATUSES.map(s =>
+      '<span class="legend-item"><i class="dot" style="--dot:var(' + statusVar(s) + ')"></i>' + esc(s) + '</span>'
+    ).join('');
+  }
+
+  function renderChipCounts() {
+    const base = baseFiltered();
+    const counts = {};
+    STATUSES.forEach(s => { counts[s] = 0; });
+    base.forEach(r => { counts[r.status] += 1; });
+    $$('.chip', statusChips).forEach(chip => {
+      const s = chip.dataset.status;
+      chip.setAttribute('aria-pressed', String(filters.status === s));
+      const countEl = $('.chip-count', chip);
+      if (countEl) countEl.textContent = String(s === 'all' ? base.length : counts[s]);
+    });
+  }
+
+  function renderKpis() {
+    const list = visibleRows();
+    const types = new Set(list.map(r => r.type));
+    const hard = list.filter(r => r.status === '困难').length;
+    const agg = aggregate(list, r => r.type).sort(byTotalThenName);
+    const top = agg[0];
+
+    $('#kpiTotal').textContent = String(list.length);
+    $('#kpiTypes').textContent = String(types.size);
+    $('#kpiHard').textContent = String(hard);
+    const topEl = $('#kpiTop');
+    topEl.textContent = top ? top.key : '—';
+    topEl.title = top ? top.key : '';
+    $('#kpiTopSub').textContent = top ? top.total + ' 题' : '暂无数据';
+  }
+
+  function renderQuickMeta() {
+    quickMeta.textContent = '共 ' + rows.length + ' 条';
+  }
+
+  function renderAggTable() {
+    const list = visibleRows();
+    const agg = aggregate(list, r => r.type).sort(byTotalThenName);
+    aggMeta.textContent = list.length ? agg.length + ' 个类型 · ' + list.length + ' 题' : '';
+
+    if (!list.length) {
+      const reason = rows.length ? '没有符合筛选条件的题目' : '还没有题目';
+      aggTbody.innerHTML = '<tr><td colspan="8" class="empty-row">' + esc(reason) +
+        '<button class="btn btn-sm" type="button" data-action="add">去录入</button></td></tr>';
+      aggTfoot.innerHTML = '';
+      return;
+    }
+
+    const extra = new Map();
+    list.forEach(r => {
+      let e = extra.get(r.type);
+      if (!e) {
+        e = { years: new Set(), solutions: new Set() };
+        extra.set(r.type, e);
+      }
+      if (r.year) e.years.add(r.year);
+      if (r.solution) e.solutions.add(r.solution);
+    });
+
+    const max = Math.max(...agg.map(o => o.total));
+
+    aggTbody.innerHTML = agg.map(o => {
+      const e = extra.get(o.key);
+      const years = Array.from(e.years).sort((a, b) =>
+        (numOrNull(a) ?? -1) - (numOrNull(b) ?? -1)
+      );
+      const solutions = Array.from(e.solutions);
+      const yearText = years.length ? years.join('、') : '—';
+      const solText = solutions.length ? solutions.join('、') : '—';
+      const active = filters.type === o.key ? ' active' : '';
+      const statusCells = STATUSES.map(s =>
+        '<td class="num">' + (o.counts[s] || 0) + '</td>'
+      ).join('');
+
+      return '<tr class="agg-row' + active + '" data-agg-type="' + escAttr(o.key) +
+        '" title="点击按「' + escAttr(o.key) + '」筛选">' +
+        '<td class="agg-type">' + esc(o.key) + '</td>' +
+        '<td class="num"><div class="agg-count"><b>' + o.total + '</b>' +
+          '<span class="agg-bar"><i style="width:' + (o.total / max * 100).toFixed(1) + '%"></i></span></div></td>' +
+        '<td><div class="agg-years" title="' + escAttr(yearText) + '">' + esc(yearText) + '</div></td>' +
+        statusCells +
+        '<td><div class="agg-solutions" title="' + escAttr(solText) + '">' + esc(solText) + '</div></td>' +
+      '</tr>';
+    }).join('');
+
+    const totals = STATUSES.map(s => list.filter(r => r.status === s).length);
+    aggTfoot.innerHTML = '<tr><th>合计</th><td class="num">' + list.length + '</td>' +
+      '<td><span class="zero">—</span></td>' +
+      totals.map(n => '<td class="num">' + n + '</td>').join('') +
+      '<td><span class="zero">—</span></td></tr>';
+  }
+
+  function fillSelect(el, aggs, allLabel, filterKey) {
+    const opts = ['<option value="all">' + esc(allLabel) + '</option>'];
+    aggs.forEach(o => {
+      opts.push('<option value="' + escAttr(o.key) + '">' + esc(o.key || '未填') + ' (' + o.total + ')</option>');
+    });
+    el.innerHTML = opts.join('');
+    if (filters[filterKey] !== 'all' && !aggs.some(o => o.key === filters[filterKey])) {
+      filters[filterKey] = 'all';
+    }
+    el.value = filters[filterKey];
+  }
+
+  function syncSelects() {
+    yearSelect.value = filters.year;
+    typeSelect.value = filters.type;
+  }
+
+  function refreshTypeSuggestions() {
+    const types = Array.from(new Set(rows.map(r => r.type))).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    typeSuggestions.innerHTML = types.map(t => '<option value="' + escAttr(t) + '"></option>').join('');
+  }
+
+  function updateClearButton() {
+    clearFilters.hidden = !hasActiveFilters();
+  }
+
+  function renderFilterOptions() {
+    const years = aggregate(rows, r => r.year).sort((a, b) =>
+      (numOrNull(b.key) ?? -1) - (numOrNull(a.key) ?? -1)
+    );
+    fillSelect(yearSelect, years, '全部年份', 'year');
+
+    const types = aggregate(rows, r => r.type).sort(byTotalThenName);
+    fillSelect(typeSelect, types, '全部类型', 'type');
+
+    syncSelects();
+    refreshTypeSuggestions();
+    updateClearButton();
+  }
+
+  /* ---------- render: charts ---------- */
+
+  function chartTable(agg, label) {
+    const totals = {};
+    STATUSES.forEach(s => {
+      totals[s] = agg.reduce((n, o) => n + (o.counts[s] || 0), 0);
+    });
+    const grand = agg.reduce((n, o) => n + o.total, 0);
+
+    const head = '<thead><tr><th>' + esc(label) + '</th>' +
+      STATUSES.map(s => '<th>' + esc(s) + '</th>').join('') +
+      '<th>合计</th></tr></thead>';
+
+    const body = '<tbody>' + agg.map(o =>
+      '<tr><td>' + esc(o.key || '未填') + '</td>' +
+      STATUSES.map(s => {
+        const v = o.counts[s] || 0;
+        return '<td class="' + (v ? '' : 'zero') + '">' + (v || '·') + '</td>';
+      }).join('') +
+      '<td>' + o.total + '</td></tr>'
+    ).join('') + '</tbody>';
+
+    const foot = '<tfoot><tr><th>合计</th>' +
+      STATUSES.map(s => '<td class="' + (totals[s] ? '' : 'zero') + '">' + (totals[s] || '·') + '</td>').join('') +
+      '<td>' + grand + '</td></tr></tfoot>';
+
+    return '<div class="mini-table-wrap"><table class="mini-table">' + head + body + foot + '</table></div>';
+  }
+
+  function renderTypeChart() {
+    const list = visibleRows();
+    const agg = aggregate(list, r => r.type).sort(byTotalThenName);
+
+    if (!list.length) {
+      typeChartBody.innerHTML = emptyHtml('没有符合条件的题目');
+      return;
+    }
+    if (view.typeChart === 'table') {
+      typeChartBody.innerHTML = chartTable(agg, '类型');
+      return;
+    }
+
+    const max = Math.max(1, ...agg.map(o => o.total));
+    const rowsHtml = agg.map(o => {
+      const segs = STATUSES.filter(s => o.counts[s] > 0).map(s =>
+        '<div class="tbar-seg" style="flex:' + o.counts[s] + ' 1 0;background:var(' + statusVar(s) + ')"' +
+        ' data-tip="' + escAttr(o.key + ' · ' + s + '：' + o.counts[s] + ' 题') + '"' +
+        ' tabindex="0" aria-label="' + escAttr(o.key + '，' + s + '，' + o.counts[s] + ' 题') + '"></div>'
+      ).join('');
+
+      return '<div class="tbar-row" data-filter-type="' + escAttr(o.key) + '" title="点击按「' + escAttr(o.key) + '」筛选">' +
+        '<div class="tbar-label" title="' + escAttr(o.key) + '">' + esc(o.key) + '</div>' +
+        '<div class="tbar-track"><div class="tbar-stack" style="width:' + (o.total / max * 100).toFixed(2) + '%">' + segs + '</div></div>' +
+        '<div class="tbar-count">' + o.total + '</div>' +
+        '</div>';
+    }).join('');
+
+    typeChartBody.innerHTML = '<div class="tbar-chart" role="group" aria-label="' +
+      escAttr('按类型分布，共 ' + agg.length + ' 个类型、' + list.length + ' 题') + '">' + rowsHtml + '</div>';
+  }
+
+  function renderYearChart() {
+    const list = visibleRows();
+    const agg = aggregate(list, r => r.year).sort((a, b) =>
+      (numOrNull(a.key) ?? -1) - (numOrNull(b.key) ?? -1)
+    );
+
+    if (!list.length) {
+      yearChartBody.innerHTML = emptyHtml('没有符合条件的题目');
+      return;
+    }
+    if (view.yearChart === 'table') {
+      yearChartBody.innerHTML = chartTable(agg, '年份');
+      return;
+    }
+
+    const maxTotal = Math.max(1, ...agg.map(o => o.total));
+    const nice = maxTotal <= 3 ? maxTotal : Math.ceil(maxTotal / 4) * 4;
+    const ticks = nice <= 3
+      ? Array.from({ length: nice + 1 }, (_, i) => i)
+      : [0, Math.round(nice / 2), nice];
+
+    const grid = ticks.map(t => {
+      const pct = (t / nice * 100).toFixed(3);
+      return '<i class="' + (t === 0 ? 'base' : '') + '" style="bottom:' + pct + '%"></i>';
+    }).join('');
+
+    const cols = agg.map(o => {
+      const segs = STATUSES.filter(s => o.counts[s] > 0).map(s =>
+        '<div class="yseg" style="flex:' + o.counts[s] + ' 1 0;background:var(' + statusVar(s) + ')"' +
+        ' data-tip="' + escAttr(o.key + ' 年 · ' + s + '：' + o.counts[s] + ' 题') + '"' +
+        ' tabindex="0" aria-label="' + escAttr(o.key + ' 年，' + s + '，' + o.counts[s] + ' 题') + '"></div>'
+      ).join('');
+
+      return '<div class="ycol" data-filter-year="' + escAttr(o.key) + '" title="点击按 ' + escAttr(o.key) + ' 年筛选">' +
+        '<div class="ystack" style="height:' + (o.total / nice * 100).toFixed(2) + '%">' + segs + '</div>' +
+        '</div>';
+    }).join('');
+
+    const showShort = agg.length > 10;
+    const xLabels = agg.map(o => {
+      const text = showShort ? String(o.key).slice(-2) : (o.key || '—');
+      return '<span title="' + escAttr(o.key || '未填') + '">' + esc(text) + '</span>';
+    }).join('');
+
+    yearChartBody.innerHTML =
+      '<div class="yplot" role="group" aria-label="' + escAttr('按年份分布，共 ' + list.length + ' 题') + '">' +
+        '<div class="yaxis">' + ticks.map(t =>
+          '<span style="bottom:' + (t / nice * 100).toFixed(3) + '%">' + t + '</span>'
+        ).join('') + '</div>' +
+        '<div class="yplot-main">' +
+          '<div class="yplot-area"><div class="ygrid">' + grid + '</div><div class="ycols">' + cols + '</div></div>' +
+          '<div class="xaxis">' + xLabels + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPivot() {
+    const list = visibleRows();
+    if (!list.length) {
+      pivotBody.innerHTML = emptyHtml('没有符合条件的题目');
+      return;
+    }
+
+    const years = Array.from(new Set(list.map(r => r.year))).sort((a, b) =>
+      (numOrNull(a) ?? -1) - (numOrNull(b) ?? -1)
+    );
+    const typeAgg = aggregate(list, r => r.type).sort(byTotalThenName);
+    const cells = new Map();
+    list.forEach(r => {
+      const k = r.type + '\u0000' + r.year;
+      cells.set(k, (cells.get(k) || 0) + 1);
+    });
+    const colTotals = years.map(y => list.filter(r => r.year === y).length);
+
+    let html = '<table class="pivot"><thead><tr><th class="corner">类型</th>';
+    html += years.map(y => '<th>' + esc(y || '未填') + '</th>').join('');
+    html += '<th>合计</th></tr></thead><tbody>';
+
+    typeAgg.forEach(o => {
+      html += '<tr><th scope="row" class="rowhead" title="' + escAttr(o.key) + '">' + esc(o.key) + '</th>';
+      years.forEach(y => {
+        const v = cells.get(o.key + '\u0000' + y) || 0;
+        const cls = v ? 'heat-' + heatLevel(v) : 'heat-0';
+        html += '<td class="' + cls + '" aria-label="' +
+          escAttr(o.key + ' ' + (y || '未填') + ' 年 ' + v + ' 题') + '">' +
+          (v || '<span class="zero">·</span>') + '</td>';
+      });
+      html += '<td class="rowtotal">' + o.total + '</td></tr>';
+    });
+
+    html += '</tbody><tfoot><tr><th class="rowhead">合计</th>';
+    html += colTotals.map(n => '<td>' + n + '</td>').join('');
+    html += '<td>' + list.length + '</td></tr></tfoot></table>';
+    pivotBody.innerHTML = html;
+  }
+
+  /* ---------- render: table ---------- */
+
+  function renderTable() {
+    const list = sortedVisible();
+
+    if (!list.length) {
+      const reason = rows.length ? '没有符合筛选条件的题目' : '还没有题目';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-row">' + esc(reason) +
+        '<button class="btn btn-sm" type="button" data-action="add">去录入</button></td></tr>';
+    } else {
+      tbody.innerHTML = list.map(r => {
+        const solution = r.solution ? esc(r.solution) : '<span class="zero">—</span>';
+        const year = r.year ? esc(r.year) : '<span class="zero">—</span>';
+        return '<tr>' +
+          '<td class="cell-type">' + esc(r.type) + '</td>' +
+          '<td class="cell-year">' + year + '</td>' +
+          '<td class="cell-solution">' + solution + '</td>' +
+          '<td><span class="status"><i class="dot" style="--dot:var(' + statusVar(r.status) + ')"></i>' + esc(r.status) + '</span></td>' +
+          '<td class="cell-actions">' +
+            '<button class="link-btn" type="button" data-action="edit" data-id="' + escAttr(r.id) + '">编辑</button>' +
+            '<button class="link-btn danger" type="button" data-action="delete" data-id="' + escAttr(r.id) + '">删除</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    tableSummary.textContent = '显示 ' + list.length + ' / 共 ' + rows.length + ' 条' +
+      (hasActiveFilters() ? '（已筛选）' : '');
+  }
+
+  function updateSortIndicators() {
+    $$('#dataTable thead th[data-sort]').forEach(th => {
+      const active = th.dataset.sort === sort.key;
+      th.setAttribute('aria-sort', active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      const btn = $('button', th);
+      if (btn) btn.dataset.indicator = active ? (sort.dir === 'asc' ? '↑' : '↓') : '';
+    });
+  }
+
+  function syncViewButtons() {
+    $$('[data-view-toggle]').forEach(btn => {
+      const key = btn.dataset.viewToggle;
+      const isTable = view[key] === 'table';
+      btn.textContent = isTable ? '图表' : '表格';
+      btn.setAttribute('aria-pressed', String(isTable));
+    });
+  }
+
+  function renderAll() {
+    hideTooltip();
+    renderChipCounts();
+    renderKpis();
+    renderQuickMeta();
+    renderAggTable();
+    renderTypeChart();
+    renderYearChart();
+    renderPivot();
+    renderTable();
+    updateSortIndicators();
+    updateClearButton();
+    syncViewButtons();
+  }
+
+  /* ---------- mutations ---------- */
+
+  function commit() {
+    persistRows();
+    renderFilterOptions();
+    renderAll();
+  }
+
+  function resetFilters() {
+    filters.q = '';
+    filters.year = 'all';
+    filters.type = 'all';
+    filters.status = 'all';
+    searchInput.value = '';
+    syncSelects();
+  }
+
+  function focusQuickAdd() {
+    if (!qType.value && filters.type !== 'all') qType.value = filters.type;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    quickForm.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    qType.focus({ preventScroll: true });
+    qType.select();
+  }
+
+  function openEditor(row) {
+    editingId = row ? row.id : null;
+    dialogTitle.textContent = row ? '编辑题目' : '添加题目';
+    fType.value = row ? row.type : '';
+    fYear.value = row ? row.year : new Date().getFullYear();
+    fSolution.value = row ? row.solution : '';
+    fStatus.value = row ? row.status : '未整理';
+    fYear.setCustomValidity('');
+    refreshTypeSuggestions();
+    if (editDialog.open) editDialog.close();
+    editDialog.showModal();
+    setTimeout(() => fType.focus(), 0);
+  }
+
+  function deleteRow(id) {
+    const idx = rows.findIndex(r => r.id === id);
+    if (idx < 0) return;
+    const removed = rows.splice(idx, 1)[0];
+    commit();
+    showToast('已删除「' + removed.type + '」', {
+      label: '撤销',
+      onClick() {
+        rows.splice(Math.min(idx, rows.length), 0, removed);
+        commit();
+      }
+    });
+  }
+
+  /* ---------- markdown import / export ---------- */
+
+  function splitRow(line) {
+    let s = line.trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|')) s = s.slice(0, -1);
+    return s.replace(/\\\|/g, '\u0001').split('|').map(c => c.trim().replace(/\u0001/g, '|'));
+  }
+
+  const HEADER_KEYS = [
+    { key: 'type', re: /^(类型|题型|type)$/ },
+    { key: 'year', re: /^(年份|年|year)$/ },
+    { key: 'solution', re: /^(解法|方法|solution)$/ },
+    { key: 'status', re: /^(情况|状态|status)$/ }
+  ];
+
+  function headerMap(cells) {
+    const map = {};
+    cells.forEach((c, i) => {
+      const k = c.replace(/\s/g, '').toLowerCase();
+      HEADER_KEYS.forEach(h => { if (h.re.test(k)) map[h.key] = i; });
+    });
+    return map;
+  }
+
+  function parseTable(text) {
+    const lines = String(text).split(String.fromCharCode(0xFEFF)).join('').split(String.fromCharCode(13)).join('').split(String.fromCharCode(10));
+    const out = [];
+    let header = null;
+    let currentType = '';
+
+    for (const line of lines) {
+      if (!line.includes('|')) continue;
+      const cells = splitRow(line);
+      if (!cells.length) continue;
+      if (cells.every(c => /^:?-{2,}:?$/.test(c.replace(/\s/g, '')))) continue;
+
+      if (!header) {
+        const map = headerMap(cells);
+        if (Object.keys(map).length >= 2) {
+          header = {
+            type: map.type ?? 0,
+            year: map.year ?? 1,
+            solution: map.solution ?? 2,
+            status: map.status ?? 3
+          };
+          continue;
+        }
+        header = { type: 0, year: 1, solution: 2, status: 3 };
+      }
+
+      let type = cells[header.type];
+      const year = cells[header.year];
+      if (String(type ?? '').trim()) currentType = String(type).trim();
+      else type = currentType;
+      if (!String(type ?? '').trim() && !String(year ?? '').trim()) continue;
+      out.push(normalizeRow({
+        type,
+        year,
+        solution: cells[header.solution],
+        status: cells[header.status]
+      }));
+    }
+    return out;
+  }
+
+  function mdCell(v) {
+    return String(v == null ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  }
+
+  function toMarkdown(list) {
+    const lines = ['| 类型 | 年份 | 解法 | 情况 |', '| --- | --- | --- | --- |'];
+    let prevType = null;
+    list.forEach(r => {
+      const typeCell = r.type === prevType ? '' : r.type;
+      prevType = r.type;
+      lines.push('| ' + [typeCell, r.year, r.solution, r.status].map(mdCell).join(' | ') + ' |');
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function toCsv(list) {
+    const data = [['类型', '年份', '解法', '情况']].concat(
+      list.map(r => [r.type, r.year, r.solution, r.status])
+    );
+    return String.fromCharCode(0xFEFF) + data.map(row => row.map(csvCell).join(',')).join(String.fromCharCode(13) + String.fromCharCode(10));
+  }
+
+  function download(filename, content, mime) {
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---------- toast & tooltip ---------- */
+
+  function hideToast() {
+    toast.classList.remove('show');
+  }
+
+  function showToast(message, action) {
+    clearTimeout(toastTimer);
+    toast.innerHTML = '<span>' + esc(message) + '</span>';
+    if (action) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = action.label;
+      btn.addEventListener('click', () => {
+        hideToast();
+        action.onClick();
+      }, { once: true });
+      toast.appendChild(btn);
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, 4600);
+  }
+
+  function positionTooltip(x, y) {
+    const rect = tooltip.getBoundingClientRect();
+    let left = x + 14;
+    let top = y - rect.height - 14;
+    if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - rect.width - 8;
+    if (left < 8) left = 8;
+    if (top < 8) top = y + 18;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  function showTooltip(el, x, y) {
+    const text = el.dataset.tip;
+    if (!text) return;
+    tooltip.textContent = text;
+    tooltip.classList.add('show');
+    tooltip.setAttribute('aria-hidden', 'false');
+    positionTooltip(x, y);
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove('show');
+    tooltip.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ---------- theme ---------- */
+
+  function currentTheme() {
+    const t = document.documentElement.dataset.theme;
+    if (t === 'light' || t === 'dark') return t;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function updateThemeButton() {
+    const dark = currentTheme() === 'dark';
+    themeBtn.textContent = dark ? '☀' : '☾';
+    themeBtn.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+  }
+
+  function initTheme() {
+    const stored = storageGet(THEME_KEY);
+    if (stored === 'light' || stored === 'dark') {
+      document.documentElement.dataset.theme = stored;
+    }
+    updateThemeButton();
+
+    themeBtn.addEventListener('click', () => {
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      storageSet(THEME_KEY, next);
+      updateThemeButton();
+    });
+
+    if (window.matchMedia) {
+      const mq = matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) {
+        mq.addEventListener('change', () => {
+          if (!storageGet(THEME_KEY)) updateThemeButton();
+        });
+      }
+    }
+  }
+
+  /* ---------- wiring ---------- */
+
+  function initChips() {
+    const items = [{ value: 'all', label: '全部' }].concat(
+      STATUSES.map(s => ({ value: s, label: s }))
+    );
+    statusChips.innerHTML = items.map(it => {
+      const dot = it.value === 'all' ? '' :
+        '<i class="dot" style="--dot:var(' + statusVar(it.value) + ')"></i>';
+      return '<button type="button" class="chip" data-status="' + escAttr(it.value) + '" aria-pressed="false">' +
+        dot + '<span>' + esc(it.label) + '</span><span class="chip-count">0</span></button>';
+    }).join('');
+  }
+
+  function bindEvents() {
+    searchInput.addEventListener('input', () => {
+      filters.q = searchInput.value;
+      renderAll();
+    });
+
+    yearSelect.addEventListener('change', () => {
+      filters.year = yearSelect.value;
+      renderAll();
+    });
+
+    typeSelect.addEventListener('change', () => {
+      filters.type = typeSelect.value;
+      renderAll();
+    });
+
+    statusChips.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      const v = chip.dataset.status;
+      filters.status = filters.status === v ? 'all' : v;
+      renderAll();
+    });
+
+    clearFilters.addEventListener('click', () => {
+      resetFilters();
+      renderAll();
+    });
+
+    $$('#dataTable thead th[data-sort]').forEach(th => {
+      const btn = $('button', th);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sort.key === key) {
+          sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          sort.key = key;
+          sort.dir = key === 'year' ? 'desc' : 'asc';
+        }
+        renderAll();
+      });
+    });
+
+    tbody.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'add') {
+        focusQuickAdd();
+        return;
+      }
+      const id = btn.dataset.id;
+      if (action === 'edit') {
+        const row = rows.find(r => r.id === id);
+        if (row) openEditor(row);
+      } else if (action === 'delete') {
+        deleteRow(id);
+      }
+    });
+
+    aggTbody.addEventListener('click', e => {
+      if (e.target.closest('[data-action="add"]')) {
+        focusQuickAdd();
+        return;
+      }
+      const row = e.target.closest('[data-agg-type]');
+      if (!row) return;
+      const v = row.dataset.aggType;
+      filters.type = filters.type === v ? 'all' : v;
+      syncSelects();
+      renderAll();
+    });
+
+    $('#addBtn').addEventListener('click', () => focusQuickAdd());
+    $('#addBtn2').addEventListener('click', () => focusQuickAdd());
+
+    $$('[data-view-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.viewToggle;
+        view[key] = view[key] === 'chart' ? 'table' : 'chart';
+        renderAll();
+      });
+    });
+
+    typeChartBody.addEventListener('click', e => {
+      const el = e.target.closest('[data-filter-type]');
+      if (!el) return;
+      const v = el.dataset.filterType;
+      filters.type = filters.type === v ? 'all' : v;
+      syncSelects();
+      hideTooltip();
+      renderAll();
+    });
+
+    typeChartBody.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target.closest('[data-filter-type]');
+      if (!el) return;
+      e.preventDefault();
+      const v = el.dataset.filterType;
+      filters.type = filters.type === v ? 'all' : v;
+      syncSelects();
+      renderAll();
+    });
+
+    yearChartBody.addEventListener('click', e => {
+      const el = e.target.closest('[data-filter-year]');
+      if (!el) return;
+      const v = el.dataset.filterYear;
+      filters.year = filters.year === v ? 'all' : v;
+      syncSelects();
+      hideTooltip();
+      renderAll();
+    });
+
+    yearChartBody.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target.closest('[data-filter-year]');
+      if (!el) return;
+      e.preventDefault();
+      const v = el.dataset.filterYear;
+      filters.year = filters.year === v ? 'all' : v;
+      syncSelects();
+      renderAll();
+    });
+
+    quickForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const type = qType.value.trim();
+      const year = String(qYear.value).trim();
+      if (!type) { qType.focus(); return; }
+      if (!/^\d{4}$/.test(year)) {
+        qYear.setCustomValidity('请输入四位年份');
+        qYear.reportValidity();
+        return;
+      }
+      qYear.setCustomValidity('');
+
+      const solution = qSolution.value.trim();
+      const status = normalizeStatus(qStatus.value);
+      const duplicate = rows.some(r =>
+        r.type === type && r.year === year && r.solution === solution && r.status === status
+      );
+      if (duplicate) {
+        showToast('已存在相同记录，未重复添加');
+        qSolution.focus();
+        qSolution.select();
+        return;
+      }
+
+      rows.push(normalizeRow({ type, year, solution, status }));
+      commit();
+      qSolution.value = '';
+      qType.focus();
+      qType.select();
+      showToast('已添加「' + type + '」 · 共 ' + rows.length + ' 条');
+    });
+
+    qYear.addEventListener('input', () => qYear.setCustomValidity(''));
+
+    editForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const type = fType.value.trim();
+      const year = String(fYear.value).trim();
+      if (!type) { fType.focus(); return; }
+      if (!/^\d{4}$/.test(year)) {
+        fYear.setCustomValidity('请输入四位年份');
+        fYear.reportValidity();
+        return;
+      }
+      fYear.setCustomValidity('');
+
+      const solution = fSolution.value.trim();
+      const status = normalizeStatus(fStatus.value);
+      const id = editingId;
+
+      if (id) {
+        const row = rows.find(r => r.id === id);
+        if (row) {
+          row.type = type;
+          row.year = year;
+          row.solution = solution;
+          row.status = status;
+        } else {
+          rows.push(normalizeRow({ type, year, solution, status }));
+        }
+      } else {
+        rows.push(normalizeRow({ type, year, solution, status }));
+        resetFilters();
+      }
+
+      editDialog.close();
+      commit();
+      showToast(id ? '已保存修改' : '已添加「' + type + '」');
+    });
+
+    fYear.addEventListener('input', () => fYear.setCustomValidity(''));
+    $('#cancelDialog').addEventListener('click', () => editDialog.close());
+    editDialog.addEventListener('close', () => {
+      editingId = null;
+      fYear.setCustomValidity('');
+    });
+
+    $('#importBtn').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = parseTable(text);
+        if (!parsed.length) {
+          showToast('没有解析到表格行');
+          return;
+        }
+        if (rows.length && !confirm('将用 ' + parsed.length + ' 条替换当前的 ' + rows.length + ' 条，继续？')) {
+          return;
+        }
+        rows = parsed;
+        qYear.value = defaultQuickYear();
+        qType.value = '';
+        qSolution.value = '';
+        resetFilters();
+        commit();
+        showToast('已导入 ' + parsed.length + ' 条');
+      } catch (err) {
+        showToast('读取文件失败');
+      }
+    });
+
+    $('#exportMdBtn').addEventListener('click', () => {
+      const list = sortedAll();
+      download('真题整理.md', toMarkdown(list), 'text/markdown');
+      showToast('已导出 ' + list.length + ' 条到 Markdown');
+    });
+
+    $('#exportCsvBtn').addEventListener('click', () => {
+      const list = sortedAll();
+      download('真题整理.csv', toCsv(list), 'text/csv');
+      showToast('已导出 ' + list.length + ' 条到 CSV');
+    });
+
+    document.addEventListener('pointerover', e => {
+      const el = e.target.closest('[data-tip]');
+      if (el) showTooltip(el, e.clientX, e.clientY);
+    });
+
+    document.addEventListener('pointermove', e => {
+      if (!tooltip.classList.contains('show')) return;
+      const el = e.target.closest('[data-tip]');
+      if (el) positionTooltip(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('pointerout', e => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      const to = e.relatedTarget;
+      if (to && el.contains(to)) return;
+      hideTooltip();
+    });
+
+    document.addEventListener('focusin', e => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      showTooltip(el, r.left + r.width / 2, r.top);
+    });
+
+    document.addEventListener('focusout', e => {
+      if (e.target.closest('[data-tip]')) hideTooltip();
+    });
+
+    window.addEventListener('scroll', hideTooltip, { passive: true });
+
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (editDialog.open) return;
+      if (e.key !== 'n' && e.key !== 'N') return;
+      const t = e.target;
+      const tag = t && t.tagName ? t.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+      e.preventDefault();
+      focusQuickAdd();
+    });
+  }
+
+  /* ---------- init ---------- */
+
+  const statusOptions = STATUSES.map(s =>
+    '<option value="' + escAttr(s) + '">' + esc(s) + '</option>'
+  ).join('');
+  fStatus.innerHTML = statusOptions;
+  qStatus.innerHTML = statusOptions;
+  qYear.value = defaultQuickYear();
+
+  initTheme();
+  initChips();
+  bindEvents();
+  renderLegend();
+  renderFilterOptions();
+  renderAll();
+})();
+</script>
+</body>
+</html>
